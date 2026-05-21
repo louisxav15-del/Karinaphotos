@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Contact — Karina</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23000'/%3E%3Ctext x='16' y='24' font-family='serif' font-size='22' fill='%23fff' text-anchor='middle'%3EK%3C/text%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,300;0,400;0,500&family=Pinyon+Script&family=Viaoda+Libre&display=swap" rel="stylesheet" />
+
+  <style>
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    :root {
+      --black: #000000;
+      --white: #ffffff;
+      --white-dim:   rgba(255, 255, 255, 0.55);
+      --white-faint: rgba(255, 255, 255, 0.08);
+      --white-line:  rgba(255, 255, 255, 0.25);
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background-color: var(--black);
+      color: var(--white);
+      font-family: 'DM Sans', sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ── NAV ── */
+    nav {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      z-index: 200;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 1.5rem 4rem;
+    }
+
+    nav .logo {
+      font-family: 'Viaoda Libre', serif;
+      font-size: 1.4rem;
+      letter-spacing: 0.08em;
+      color: var(--white);
+      text-decoration: none;
+    }
+
+    nav ul {
+      list-style: none;
+      display: flex;
+      gap: 2.5rem;
+    }
+
+    nav ul a {
+      color: var(--white-dim);
+      text-decoration: none;
+      font-family: 'DM Sans', sans-serif;
+      font-weight: 300;
+      font-size: 0.8rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      transition: color 0.25s ease;
+    }
+
+    nav ul a:hover,
+    nav ul a.active { color: var(--white); }
+
+    .hamburger {
+      display: none;
+      flex-direction: column;
+      gap: 5px;
+      cursor: pointer;
+      background: none;
+      border: none;
+      padding: 0;
+    }
+
+    .hamburger span {
+      display: block;
+      width: 24px;
+      height: 1px;
+      background: var(--white);
+    }
+
+    /* ── PAGE HEADER ── */
+    .page-header {
+      padding: 11rem 4rem 5rem;
+      text-align: center;
+      border-bottom: 1px solid var(--white-faint);
+    }
+
+    .page-label {
+      font-size: 0.65rem;
+      letter-spacing: 0.35em;
+      text-transform: uppercase;
+      color: var(--white-dim);
+      margin-bottom: 1.2rem;
+    }
+
+    .page-title {
+      font-family: 'Viaoda Libre', serif;
+      font-size: clamp(4rem, 12vw, 10rem);
+      line-height: 0.9;
+    }
+
+    .page-subtitle {
+      font-family: 'Pinyon Script', cursive;
+      font-size: clamp(1.5rem, 3.5vw, 2.6rem);
+      color: var(--white-dim);
+      margin-top: 1rem;
+    }
+
+    /* ── CONTACT SECTION ── */
+    .contact-section {
+      display: flex;
+      justify-content: center;
+      padding: 8rem 2rem 7rem;
+    }
+
+    .contact-inner {
+      width: 100%;
+      max-width: 560px;
+    }
+
+    /* intro copy */
+    .contact-intro {
+      margin-bottom: 4rem;
+    }
+
+    .contact-intro p {
+      font-size: 0.95rem;
+      line-height: 1.85;
+      color: var(--white-dim);
+      font-weight: 300;
+    }
+
+    /* ── FORM ── */
+    .contact-form {
+      display: flex;
+      flex-direction: column;
+      gap: 3rem;
+    }
+
+    /* floating-label field */
+    .field-wrap {
+      position: relative;
+      padding-top: 1.6rem;
+    }
+
+    .form-input,
+    .form-textarea {
+      width: 100%;
+      background: transparent;
+      border: none;
+      border-bottom: 1px solid var(--white-line);
+      color: var(--white);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 1rem;
+      font-weight: 300;
+      padding: 0.75rem 0;
+      outline: none;
+      resize: none;
+      display: block;
+      transition: border-color 0.3s ease;
+      caret-color: var(--white);
+    }
+
+    /* placeholder trick for :placeholder-shown */
+    .form-input::placeholder,
+    .form-textarea::placeholder {
+      color: transparent;
+    }
+
+    .form-input:focus,
+    .form-textarea:focus {
+      border-bottom-color: var(--white);
+    }
+
+    /* floating label */
+    .form-label {
+      position: absolute;
+      top: 2.35rem;
+      left: 0;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.95rem;
+      font-weight: 300;
+      color: var(--white-dim);
+      pointer-events: none;
+      transition: top 0.22s ease, font-size 0.22s ease,
+                  letter-spacing 0.22s ease, color 0.22s ease;
+    }
+
+    /* label floats up when focused OR has value */
+    .form-input:focus        ~ .form-label,
+    .form-textarea:focus     ~ .form-label,
+    .form-input:not(:placeholder-shown)    ~ .form-label,
+    .form-textarea:not(:placeholder-shown) ~ .form-label {
+      top: 0;
+      font-size: 0.6rem;
+      letter-spacing: 0.28em;
+      text-transform: uppercase;
+      color: rgba(255, 255, 255, 0.45);
+    }
+
+    /* textarea specifics */
+    .form-textarea {
+      min-height: 130px;
+      line-height: 1.75;
+    }
+
+    /* ── SUBMIT BUTTON ── */
+    .form-footer {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 2.5rem;
+      margin-top: 0.5rem;
+    }
+
+    .btn-submit {
+      background: var(--white);
+      color: var(--black);
+      border: 1px solid var(--white);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.7rem;
+      font-weight: 400;
+      letter-spacing: 0.28em;
+      text-transform: uppercase;
+      padding: 1rem 3rem;
+      cursor: pointer;
+      transition: background 0.3s ease, color 0.3s ease;
+    }
+
+    .btn-submit:hover {
+      background: var(--black);
+      color: var(--white);
+    }
+
+    .btn-submit:focus-visible {
+      outline: 1px solid var(--white);
+      outline-offset: 4px;
+    }
+
+    /* ── INSTAGRAM LINK ── */
+    .social-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.6rem;
+      color: var(--white-dim);
+      text-decoration: none;
+      font-size: 0.7rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      font-weight: 300;
+      transition: color 0.25s ease;
+    }
+
+    .social-link:hover { color: var(--white); }
+
+    .social-link svg {
+      flex-shrink: 0;
+      transition: opacity 0.25s ease;
+    }
+
+    /* ── SUCCESS STATE ── */
+    .success-msg {
+      display: none;
+      text-align: center;
+      padding: 3rem 0 2rem;
+      animation: fadeIn 0.5s ease forwards;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(12px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .success-script {
+      font-family: 'Pinyon Script', cursive;
+      font-size: clamp(2.2rem, 6vw, 4rem);
+      color: var(--white);
+      line-height: 1.35;
+      display: block;
+      margin-bottom: 1.2rem;
+    }
+
+    .success-sub {
+      font-size: 0.7rem;
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+      color: var(--white-dim);
+      font-weight: 300;
+    }
+
+    /* ── FOOTER ── */
+    footer {
+      border-top: 1px solid var(--white-faint);
+      padding: 2.5rem 4rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    footer p {
+      font-size: 0.7rem;
+      letter-spacing: 0.1em;
+      color: var(--white-dim);
+    }
+
+    footer .footer-name {
+      font-family: 'Viaoda Libre', serif;
+      font-size: 1.1rem;
+      color: var(--white);
+    }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 900px) {
+      nav          { padding: 1.2rem 2rem; }
+      .page-header { padding: 9rem 2rem 4rem; }
+      footer       { padding: 2rem; flex-direction: column; gap: 0.75rem; text-align: center; }
+    }
+
+    @media (max-width: 640px) {
+      nav ul {
+        display: none;
+        position: fixed;
+        inset: 0;
+        background: var(--black);
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        gap: 3rem;
+        z-index: 190;
+      }
+      nav ul.open  { display: flex; }
+      nav ul a     { font-size: 1rem; letter-spacing: 0.25em; }
+      .hamburger   { display: flex; z-index: 201; }
+      nav          { padding: 1.2rem 1.5rem; }
+      .page-header { padding: 8rem 1.5rem 3rem; }
+      .contact-section { padding: 5rem 1.5rem 5rem; }
+      .form-footer { align-items: stretch; }
+      .btn-submit  { text-align: center; }
+      footer       { padding: 2rem 1.5rem; }
+    }
+
+    /* ── REVEAL ANIMATIONS ── */
+    .reveal {
+      opacity: 0;
+      transform: translateY(22px);
+      transition: opacity 0.75s cubic-bezier(0.25, 0.46, 0.45, 0.94),
+                  transform 0.75s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+    }
+    .reveal.in-view {
+      opacity: 1;
+      transform: none;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .reveal { opacity: 1 !important; transform: none !important; transition: none !important; }
+    }
+
+    /* ── BACK TO TOP ── */
+    .back-to-top {
+      position: fixed;
+      bottom: 2rem;
+      right: 2rem;
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: var(--white);
+      color: var(--black);
+      border: 1px solid var(--white);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      visibility: hidden;
+      transform: translateY(10px);
+      transition: opacity 0.35s ease, visibility 0.35s ease,
+                  transform 0.35s ease, background 0.25s ease, color 0.25s ease;
+      z-index: 300;
+    }
+    .back-to-top.visible {
+      opacity: 1;
+      visibility: visible;
+      transform: translateY(0);
+    }
+    .back-to-top:hover {
+      background: transparent;
+      color: var(--white);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- NAV -->
+  <nav>
+    <a class="logo" href="index.html">Karina</a>
+    <ul id="nav-links">
+      <li><a href="index.html">Accueil</a></li>
+      <li><a href="gallery.html">Galerie</a></li>
+      <li><a href="about.html">À propos</a></li>
+      <li><a href="contact.html" class="active">Contact</a></li>
+    </ul>
+    <button class="hamburger" id="hamburger" aria-label="Menu" aria-expanded="false">
+      <span></span><span></span><span></span>
+    </button>
+  </nav>
+
+  <!-- PAGE HEADER -->
+  <header class="page-header">
+    <p class="page-label">Travaillons ensemble</p>
+    <h1 class="page-title">Contact</h1>
+    <p class="page-subtitle">Réservez votre date</p>
+  </header>
+
+  <!-- CONTACT SECTION -->
+  <section class="contact-section">
+    <div class="contact-inner">
+
+      <div class="contact-intro">
+        <p>
+          Votre mariage mérite une photographie qui dure. Écrivez-moi pour vérifier
+          mes disponibilités ou simplement pour discuter de votre projet — je réponds
+          sous 48 heures.
+        </p>
+      </div>
+
+      <!-- FORM -->
+      <form class="contact-form" id="contact-form" novalidate>
+
+        <div class="field-wrap">
+          <input
+            class="form-input"
+            type="text"
+            id="name"
+            name="name"
+            placeholder=" "
+            autocomplete="name"
+            required
+          />
+          <label class="form-label" for="name">Votre nom</label>
+        </div>
+
+        <div class="field-wrap">
+          <input
+            class="form-input"
+            type="email"
+            id="email"
+            name="email"
+            placeholder=" "
+            autocomplete="email"
+            required
+          />
+          <label class="form-label" for="email">Adresse e-mail</label>
+        </div>
+
+        <div class="field-wrap">
+          <textarea
+            class="form-textarea"
+            id="message"
+            name="message"
+            placeholder=" "
+            rows="5"
+            required
+          ></textarea>
+          <label class="form-label" for="message">Votre message</label>
+        </div>
+
+        <div class="form-footer">
+          <button class="btn-submit" type="submit">Envoyer le message</button>
+
+          <a
+            class="social-link"
+            href="https://www.instagram.com/"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="Suivre Karina sur Instagram"
+          >
+            <svg
+              width="16" height="16" viewBox="0 0 24 24"
+              fill="none" stroke="currentColor"
+              stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <rect x="2" y="2" width="20" height="20" rx="5"/>
+              <circle cx="12" cy="12" r="4"/>
+              <circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/>
+            </svg>
+            @karina.photographe
+          </a>
+        </div>
+
+      </form>
+
+      <!-- SUCCESS MESSAGE (hidden until submit) -->
+      <div class="success-msg" id="success-msg" aria-live="polite">
+        <span class="success-script">Merci.</span>
+        <p class="success-sub">Je vous recontacterai bientôt.</p>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer>
+    <span class="footer-name">Karina</span>
+    <p>© 2026 — Tous droits réservés</p>
+    <p>Québec, Canada</p>
+  </footer>
+
+  <script>
+    /* ── FORM SUBMIT ── */
+    const form       = document.getElementById('contact-form');
+    const successMsg = document.getElementById('success-msg');
+
+    form.addEventListener('submit', e => {
+      e.preventDefault();
+
+      /* brief fade-out of the form */
+      form.style.transition = 'opacity 0.35s ease';
+      form.style.opacity    = '0';
+
+      setTimeout(() => {
+        form.style.display      = 'none';
+        successMsg.style.display = 'block';
+      }, 350);
+    });
+
+    /* ── NAV HAMBURGER ── */
+    const hamburger = document.getElementById('hamburger');
+    const navLinks  = document.getElementById('nav-links');
+
+    hamburger.addEventListener('click', () => {
+      const open = navLinks.classList.toggle('open');
+      hamburger.setAttribute('aria-expanded', open);
+    });
+
+    navLinks.querySelectorAll('a').forEach(a => {
+      a.addEventListener('click', () => {
+        navLinks.classList.remove('open');
+        hamburger.setAttribute('aria-expanded', false);
+      });
+    });
+
+    /* ── REVEAL ANIMATIONS ── */
+    (function () {
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+      // Page header: fade up on load with stagger
+      ['.page-label', '.page-title', '.page-subtitle'].forEach((sel, i) => {
+        const el = document.querySelector(sel);
+        if (!el) return;
+        el.classList.add('reveal');
+        el.style.transitionDelay = (i * 0.14) + 's';
+        requestAnimationFrame(() => requestAnimationFrame(() => el.classList.add('in-view')));
+      });
+
+      // Scroll-triggered elements, staggered
+      const scrollEls = document.querySelectorAll('.contact-intro p, .field-wrap, .form-footer');
+      scrollEls.forEach((el, i) => {
+        el.classList.add('reveal');
+        el.style.transitionDelay = (i * 0.09) + 's';
+      });
+
+      const io = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+          if (!entry.isIntersecting) return;
+          entry.target.classList.add('in-view');
+          io.unobserve(entry.target);
+        });
+      }, { threshold: 0.12 });
+
+      scrollEls.forEach(el => io.observe(el));
+    }());
+
+    /* ── BACK TO TOP ── */
+    const btt = document.getElementById('back-to-top');
+    window.addEventListener('scroll', () => {
+      btt.classList.toggle('visible', window.scrollY > 400);
+    }, { passive: true });
+    btt.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+  </script>
+
+  <button id="back-to-top" class="back-to-top" aria-label="Retour en haut de page">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none"
+         stroke="currentColor" stroke-width="2.2"
+         stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <polyline points="18 15 12 9 6 15"/>
+    </svg>
+  </button>
+
+</body>
+</html>

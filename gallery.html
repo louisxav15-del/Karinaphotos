@@ -1,0 +1,667 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Galerie — Karina</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23000'/%3E%3Ctext x='16' y='24' font-family='serif' font-size='22' fill='%23fff' text-anchor='middle'%3EK%3C/text%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,300;0,400;0,500&family=Pinyon+Script&family=Viaoda+Libre&display=swap" rel="stylesheet" />
+
+  <style>
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    :root {
+      --black: #000000;
+      --white: #ffffff;
+      --white-dim: rgba(255, 255, 255, 0.65);
+      --white-faint: rgba(255, 255, 255, 0.08);
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background-color: var(--black);
+      color: var(--white);
+      font-family: 'DM Sans', sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ── NAV ── */
+    nav {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      z-index: 200;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 1.5rem 4rem;
+    }
+
+    nav .logo {
+      font-family: 'Viaoda Libre', serif;
+      font-size: 1.4rem;
+      letter-spacing: 0.08em;
+      color: var(--white);
+      text-decoration: none;
+    }
+
+    nav ul {
+      list-style: none;
+      display: flex;
+      gap: 2.5rem;
+    }
+
+    nav ul a {
+      color: var(--white-dim);
+      text-decoration: none;
+      font-family: 'DM Sans', sans-serif;
+      font-weight: 300;
+      font-size: 0.8rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      transition: color 0.25s ease;
+    }
+
+    nav ul a:hover,
+    nav ul a.active {
+      color: var(--white);
+    }
+
+    .hamburger {
+      display: none;
+      flex-direction: column;
+      gap: 5px;
+      cursor: pointer;
+      background: none;
+      border: none;
+      padding: 0;
+    }
+
+    .hamburger span {
+      display: block;
+      width: 24px;
+      height: 1px;
+      background: var(--white);
+      transition: transform 0.3s ease, opacity 0.3s ease;
+    }
+
+    /* ── PAGE HEADER ── */
+    .page-header {
+      padding: 11rem 4rem 5rem;
+      text-align: center;
+      border-bottom: 1px solid var(--white-faint);
+      margin-bottom: 4rem;
+    }
+
+    .page-label {
+      font-size: 0.65rem;
+      letter-spacing: 0.35em;
+      text-transform: uppercase;
+      color: var(--white-dim);
+      margin-bottom: 1.2rem;
+    }
+
+    .page-title {
+      font-family: 'Viaoda Libre', serif;
+      font-size: clamp(4rem, 12vw, 10rem);
+      line-height: 0.9;
+      margin-bottom: 1rem;
+    }
+
+    .page-subtitle {
+      font-family: 'Pinyon Script', cursive;
+      font-size: clamp(1.5rem, 3.5vw, 2.6rem);
+      color: var(--white-dim);
+      margin-top: 0.5rem;
+    }
+
+    /* ── MASONRY GRID ── */
+    .masonry-wrap {
+      padding: 0 2.5rem 7rem;
+      max-width: 1440px;
+      margin: 0 auto;
+    }
+
+    .masonry-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 0.6rem;
+    }
+
+    .masonry-item {
+      overflow: hidden;
+      cursor: pointer;
+      position: relative;
+      display: block;
+      aspect-ratio: 3 / 4;
+    }
+
+    .masonry-item img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      filter: grayscale(100%);
+      transition: transform 0.55s cubic-bezier(0.25, 0.46, 0.45, 0.94),
+                  filter 0.4s ease;
+    }
+
+    .masonry-item:hover img {
+      transform: scale(1.05);
+      filter: grayscale(60%);
+    }
+
+    .masonry-item .item-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(0, 0, 0, 0);
+      transition: background 0.4s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .masonry-item:hover .item-overlay {
+      background: rgba(0, 0, 0, 0.22);
+    }
+
+    .item-expand {
+      width: 44px;
+      height: 44px;
+      border: 1px solid var(--white);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      transform: scale(0.75);
+      transition: opacity 0.3s ease, transform 0.3s ease;
+    }
+
+    .masonry-item:hover .item-expand {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    /* ── LIGHTBOX ── */
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      z-index: 1000;
+      background: rgba(0, 0, 0, 0.97);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.35s ease, visibility 0.35s ease;
+    }
+
+    .lightbox.active {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .lb-img-wrap {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      height: 100%;
+      padding: 5rem 7rem;
+    }
+
+    .lb-img {
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
+      filter: grayscale(100%);
+      opacity: 0;
+      transform: scale(0.94);
+      transition: opacity 0.35s ease, transform 0.35s ease;
+      display: block;
+      user-select: none;
+      -webkit-user-drag: none;
+    }
+
+    .lb-img.shown {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    /* close button */
+    .lb-close {
+      position: fixed;
+      top: 1.75rem;
+      right: 2rem;
+      width: 44px;
+      height: 44px;
+      background: none;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      border-radius: 50%;
+      color: var(--white-dim);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: color 0.2s ease, border-color 0.2s ease, transform 0.25s ease;
+      z-index: 1010;
+    }
+
+    .lb-close:hover {
+      color: var(--white);
+      border-color: var(--white);
+      transform: rotate(90deg);
+    }
+
+    /* arrows */
+    .lb-arrow {
+      position: fixed;
+      top: 50%;
+      transform: translateY(-50%);
+      background: none;
+      border: none;
+      color: var(--white-dim);
+      cursor: pointer;
+      padding: 1.2rem;
+      transition: color 0.2s ease;
+      z-index: 1010;
+      display: flex;
+      align-items: center;
+    }
+
+    .lb-arrow:hover { color: var(--white); }
+    .lb-arrow.prev  { left: 1.5rem; }
+    .lb-arrow.next  { right: 1.5rem; }
+
+    /* counter */
+    .lb-counter {
+      position: fixed;
+      bottom: 1.75rem;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 0.65rem;
+      letter-spacing: 0.3em;
+      color: var(--white-dim);
+      font-family: 'DM Sans', sans-serif;
+      font-weight: 300;
+      white-space: nowrap;
+    }
+
+    /* caption */
+    .lb-caption {
+      position: fixed;
+      bottom: 3.5rem;
+      left: 50%;
+      transform: translateX(-50%);
+      font-family: 'Pinyon Script', cursive;
+      font-size: clamp(1.1rem, 2.5vw, 1.6rem);
+      color: var(--white-dim);
+      white-space: nowrap;
+      letter-spacing: 0.02em;
+      transition: opacity 0.3s ease;
+    }
+
+    /* ── FOOTER ── */
+    footer {
+      border-top: 1px solid var(--white-faint);
+      padding: 2.5rem 4rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    footer p {
+      font-size: 0.7rem;
+      letter-spacing: 0.1em;
+      color: var(--white-dim);
+    }
+
+    footer .footer-name {
+      font-family: 'Viaoda Libre', serif;
+      font-size: 1.1rem;
+      color: var(--white);
+    }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 1024px) {
+      .lb-img-wrap { padding: 5rem 5rem; }
+    }
+
+    @media (max-width: 900px) {
+      nav { padding: 1.2rem 2rem; }
+      .masonry-wrap { padding: 0 1.5rem 5rem; }
+      .masonry-grid  { gap: 0.5rem; }
+      .page-header   { padding: 9rem 2rem 4rem; }
+      footer         { padding: 2rem; flex-direction: column; gap: 0.75rem; text-align: center; }
+    }
+
+    @media (max-width: 640px) {
+      nav ul {
+        display: none;
+        position: fixed;
+        inset: 0;
+        background: var(--black);
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        gap: 3rem;
+        z-index: 190;
+      }
+      nav ul.open     { display: flex; }
+      nav ul a        { font-size: 1rem; letter-spacing: 0.25em; }
+      .hamburger      { display: flex; z-index: 201; }
+      nav             { padding: 1.2rem 1.5rem; }
+      .page-header    { padding: 8rem 1.5rem 3rem; }
+      .masonry-wrap   { padding: 0 0.75rem 4rem; }
+      .masonry-grid   { gap: 0.4rem; }
+      .masonry-item   { margin-bottom: 0.5rem; }
+      .lb-arrow.prev  { left: 0.25rem; }
+      .lb-arrow.next  { right: 0.25rem; }
+      .lb-img-wrap    { padding: 4.5rem 2.5rem; }
+      .lb-caption     { display: none; }
+    }
+
+    /* ── REVEAL ANIMATIONS ── */
+    .reveal {
+      opacity: 0;
+      transform: translateY(22px);
+      transition: opacity 0.75s cubic-bezier(0.25, 0.46, 0.45, 0.94),
+                  transform 0.75s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+    }
+    .reveal.in-view {
+      opacity: 1;
+      transform: none;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .reveal { opacity: 1 !important; transform: none !important; transition: none !important; }
+    }
+
+    /* ── BACK TO TOP ── */
+    .back-to-top {
+      position: fixed;
+      bottom: 2rem;
+      right: 2rem;
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: var(--white);
+      color: var(--black);
+      border: 1px solid var(--white);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      visibility: hidden;
+      transform: translateY(10px);
+      transition: opacity 0.35s ease, visibility 0.35s ease,
+                  transform 0.35s ease, background 0.25s ease, color 0.25s ease;
+      z-index: 300;
+    }
+    .back-to-top.visible {
+      opacity: 1;
+      visibility: visible;
+      transform: translateY(0);
+    }
+    .back-to-top:hover {
+      background: transparent;
+      color: var(--white);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- NAV -->
+  <nav>
+    <a class="logo" href="index.html">Karina</a>
+    <ul id="nav-links">
+      <li><a href="index.html">Accueil</a></li>
+      <li><a href="gallery.html" class="active">Galerie</a></li>
+      <li><a href="about.html">À propos</a></li>
+      <li><a href="contact.html">Contact</a></li>
+    </ul>
+    <button class="hamburger" id="hamburger" aria-label="Menu" aria-expanded="false">
+      <span></span><span></span><span></span>
+    </button>
+  </nav>
+
+  <!-- PAGE HEADER -->
+  <header class="page-header">
+    <p class="page-label">Portfolio complet</p>
+    <h1 class="page-title">Galerie</h1>
+    <p class="page-subtitle">Histoires d'amour en images</p>
+  </header>
+
+  <!-- MASONRY GALLERY -->
+  <main class="masonry-wrap">
+    <div class="masonry-grid" id="gallery" role="list"></div>
+  </main>
+
+  <!-- FOOTER -->
+  <footer>
+    <span class="footer-name">Karina</span>
+    <p>© 2026 — Tous droits réservés</p>
+    <p>Québec, Canada</p>
+  </footer>
+
+  <!-- LIGHTBOX -->
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Visionneuse de photos">
+    <button class="lb-close" id="lb-close" aria-label="Fermer la visionneuse">
+      <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5">
+        <line x1="1" y1="1" x2="13" y2="13"/><line x1="13" y1="1" x2="1" y2="13"/>
+      </svg>
+    </button>
+
+    <button class="lb-arrow prev" id="lb-prev" aria-label="Photo précédente">
+      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2">
+        <polyline points="15 18 9 12 15 6"/>
+      </svg>
+    </button>
+
+    <div class="lb-img-wrap">
+      <img class="lb-img" id="lb-img" src="" alt="" />
+    </div>
+
+    <button class="lb-arrow next" id="lb-next" aria-label="Photo suivante">
+      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2">
+        <polyline points="9 18 15 12 9 6"/>
+      </svg>
+    </button>
+
+    <div class="lb-caption" id="lb-caption"></div>
+    <div class="lb-counter" id="lb-counter"></div>
+  </div>
+
+  <script>
+    /* ── PHOTO DATA ── */
+    const photos = [
+      { id: 'photo-1519741497674-611481863552', tw: 900, th: 600,  alt: 'Baiser des mariés',          caption: 'Château de Loire · 2024' },
+      { id: 'photo-1606216794074-735e91aa2c92', tw: 600, th: 900,  alt: 'Cérémonie de mariage',       caption: 'Provence · 2024' },
+      { id: 'photo-1511285560929-80b456fea0bc', tw: 900, th: 600,  alt: 'Cérémonie sous les arbres',  caption: 'Côte d\'Azur · 2024' },
+      { id: 'photo-1583939003579-730e3918a45a', tw: 600, th: 900,  alt: 'Portrait des mariés',        caption: 'Paris · 2025' },
+      { id: 'photo-1465495976277-4387d4b0b4c6', tw: 600, th: 900,  alt: 'Bouquet de mariée',          caption: 'Bordeaux · 2025' },
+      { id: 'photo-1537633552985-df8429e8048b', tw: 600, th: 900,  alt: 'Portrait de la mariée',      caption: 'Lyon · 2025' },
+      { id: 'photo-1469371670807-013ccf25f16a', tw: 900, th: 600,  alt: 'Allée de cérémonie fleurie',   caption: 'Aix-en-Provence · 2025' },
+      { id: 'photo-1529634806980-85c3dd6d34ac', tw: 900, th: 600,  alt: 'Détail floral',              caption: 'Strasbourg · 2025' },
+      { id: 'photo-1522673607200-164d1b6ce486', tw: 600, th: 900,  alt: 'La robe de mariée',          caption: 'Versailles · 2026' },
+      { id: 'photo-1544078751-58fee2d8a03b',    tw: 900, th: 600,  alt: 'Première danse',             caption: 'Montpellier · 2026' },
+      { id: 'photo-1532712938310-34cb3982ef74', tw: 600, th: 840,  alt: 'Décoration de cérémonie',    caption: 'Marseille · 2026' },
+      { id: 'photo-1550005809-91ad75fb315f',    tw: 900, th: 600,  alt: 'Cérémonie en plein air',     caption: 'Cannes · 2026' },
+    ];
+
+    function thumbUrl(p) {
+      return `https://images.unsplash.com/${p.id}?w=${p.tw}&h=${p.th}&q=80&fit=crop`;
+    }
+    function fullUrl(p) {
+      const scale = p.tw > p.th ? [1600, 1066] : [1066, 1600];
+      return `https://images.unsplash.com/${p.id}?w=${scale[0]}&h=${scale[1]}&q=85&fit=crop`;
+    }
+
+    /* ── BUILD GALLERY ── */
+    const gallery = document.getElementById('gallery');
+
+    photos.forEach((photo, i) => {
+      const item = document.createElement('div');
+      item.className = 'masonry-item reveal';
+      item.style.transitionDelay = (i % 3) * 0.08 + 's';
+      item.setAttribute('role', 'listitem');
+      item.setAttribute('tabindex', '0');
+      item.setAttribute('aria-label', `Photo ${i + 1} : ${photo.alt}. Appuyer pour agrandir.`);
+
+      item.innerHTML = `
+        <img src="${thumbUrl(photo)}" alt="${photo.alt}" loading="lazy" />
+        <div class="item-overlay">
+          <div class="item-expand">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none"
+                 stroke="currentColor" stroke-width="1.5">
+              <path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/>
+            </svg>
+          </div>
+        </div>`;
+
+      item.addEventListener('click', () => openLightbox(i));
+      item.addEventListener('keydown', e => {
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openLightbox(i); }
+      });
+
+      gallery.appendChild(item);
+    });
+
+    /* ── LIGHTBOX LOGIC ── */
+    const lightbox  = document.getElementById('lightbox');
+    const lbImg     = document.getElementById('lb-img');
+    const lbCaption = document.getElementById('lb-caption');
+    const lbCounter = document.getElementById('lb-counter');
+    let current     = 0;
+    let isChanging  = false;
+
+    function openLightbox(index) {
+      current = index;
+      setImage(false);
+      lightbox.classList.add('active');
+      document.body.style.overflow = 'hidden';
+      requestAnimationFrame(() => requestAnimationFrame(() => lbImg.classList.add('shown')));
+      document.getElementById('lb-close').focus();
+    }
+
+    function closeLightbox() {
+      lbImg.classList.remove('shown');
+      setTimeout(() => {
+        lightbox.classList.remove('active');
+        document.body.style.overflow = '';
+        lbImg.src = '';
+      }, 350);
+    }
+
+    function navigate(dir) {
+      if (isChanging) return;
+      isChanging = true;
+
+      lbImg.classList.remove('shown');
+      setTimeout(() => {
+        current = (current + dir + photos.length) % photos.length;
+        setImage(true);
+        requestAnimationFrame(() => requestAnimationFrame(() => {
+          lbImg.classList.add('shown');
+          isChanging = false;
+        }));
+      }, 300);
+    }
+
+    function setImage(preload) {
+      const p = photos[current];
+      lbImg.src    = fullUrl(p);
+      lbImg.alt    = p.alt;
+      lbCaption.textContent = p.caption || p.alt;
+      lbCounter.textContent = `${current + 1} / ${photos.length}`;
+    }
+
+    document.getElementById('lb-close').addEventListener('click', closeLightbox);
+    document.getElementById('lb-prev').addEventListener('click', () => navigate(-1));
+    document.getElementById('lb-next').addEventListener('click', () => navigate(1));
+
+    lightbox.addEventListener('click', e => { if (e.target === lightbox || e.target.classList.contains('lb-img-wrap')) closeLightbox(); });
+
+    document.addEventListener('keydown', e => {
+      if (!lightbox.classList.contains('active')) return;
+      if (e.key === 'Escape')     closeLightbox();
+      if (e.key === 'ArrowLeft')  navigate(-1);
+      if (e.key === 'ArrowRight') navigate(1);
+    });
+
+    /* swipe support */
+    let touchX = 0;
+    lightbox.addEventListener('touchstart', e => { touchX = e.changedTouches[0].screenX; }, { passive: true });
+    lightbox.addEventListener('touchend',   e => {
+      const diff = touchX - e.changedTouches[0].screenX;
+      if (Math.abs(diff) > 50) navigate(diff > 0 ? 1 : -1);
+    }, { passive: true });
+
+    /* ── NAV HAMBURGER ── */
+    const hamburger = document.getElementById('hamburger');
+    const navLinks  = document.getElementById('nav-links');
+
+    hamburger.addEventListener('click', () => {
+      const open = navLinks.classList.toggle('open');
+      hamburger.setAttribute('aria-expanded', open);
+    });
+
+    navLinks.querySelectorAll('a').forEach(a => {
+      a.addEventListener('click', () => {
+        navLinks.classList.remove('open');
+        hamburger.setAttribute('aria-expanded', false);
+      });
+    });
+
+    /* ── REVEAL ANIMATIONS ── */
+    (function () {
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+      // Page header: fade up on load with stagger
+      ['.page-label', '.page-title', '.page-subtitle'].forEach((sel, i) => {
+        const el = document.querySelector(sel);
+        if (!el) return;
+        el.classList.add('reveal');
+        el.style.transitionDelay = (i * 0.14) + 's';
+        requestAnimationFrame(() => requestAnimationFrame(() => el.classList.add('in-view')));
+      });
+
+      // Masonry items: reveal on scroll
+      const io = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+          if (!entry.isIntersecting) return;
+          entry.target.classList.add('in-view');
+          io.unobserve(entry.target);
+        });
+      }, { threshold: 0.08 });
+
+      document.querySelectorAll('.masonry-item.reveal').forEach(el => io.observe(el));
+    }());
+
+    /* ── BACK TO TOP ── */
+    const btt = document.getElementById('back-to-top');
+    window.addEventListener('scroll', () => {
+      btt.classList.toggle('visible', window.scrollY > 400);
+    }, { passive: true });
+    btt.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+  </script>
+
+  <button id="back-to-top" class="back-to-top" aria-label="Retour en haut de page">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none"
+         stroke="currentColor" stroke-width="2.2"
+         stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <polyline points="18 15 12 9 6 15"/>
+    </svg>
+  </button>
+
+</body>
+</html>
